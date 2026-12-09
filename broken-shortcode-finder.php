@@ -1,7 +1,7 @@
 <?php
 /**
  * Plugin Name:       Broken Shortcode Finder
- * Plugin URI:        https://github.com/maxxed-ai/broken-shortcode-finder
+ * Plugin URI:        https://github.com/go2max/broken-shortcode-finder-lite
  * Description:       Find unregistered and malformed shortcode-like tokens without executing post content.
  * Version:           1.1.0
  * Author:            Maxxed AI
