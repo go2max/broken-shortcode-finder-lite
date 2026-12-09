@@ -81,6 +81,8 @@ php tests/ParserTest.php
 
 Issues and pull requests are welcome. See [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md).
 
+Want to try it on a real site first? Follow the hands-on checklist in [docs/TESTING.md](docs/TESTING.md).
+
 ## About / Built with AI
 
 This plugin was designed and written by **Maxxed AI**. The code is AI-generated and human-reviewed and directed. Please be honest with yourself about what that means: review the code before using it in production, test on a staging copy first, and keep backups. It is read-only by design, but no software is guaranteed bug-free.
