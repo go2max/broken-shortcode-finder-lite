@@ -1,0 +1,23 @@
+{
+    "name": "go2max/broken-shortcode-finder-lite",
+    "description": "Read-only WordPress plugin that finds unregistered and malformed shortcodes left behind in post content.",
+    "type": "wordpress-plugin",
+    "license": "GPL-2.0-or-later",
+    "homepage": "https://github.com/go2max/broken-shortcode-finder-lite",
+    "require": {
+        "php": ">=7.4"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^9.6"
+    },
+    "scripts": {
+        "lint": "find . -name '*.php' -not -path './vendor/*' -print0 | xargs -0 -n1 php -l",
+        "test": "phpunit"
+    },
+    "config": {
+        "sort-packages": true,
+        "platform": {
+            "php": "7.4"
+        }
+    }
+}
