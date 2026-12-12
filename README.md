@@ -1,92 +1,87 @@
 # Broken Shortcode Finder
 
-A small, safe WordPress plugin that finds **broken shortcodes** in your posts, such as `[old_slider id="3"]` left behind after you removed the plugin that provided it, or `[gallery` with a missing closing bracket.
+[![CI](https://github.com/go2max/broken-shortcode-finder-lite/actions/workflows/ci.yml/badge.svg)](https://github.com/go2max/broken-shortcode-finder-lite/actions/workflows/ci.yml)
+![PHP 7.4+](https://img.shields.io/badge/PHP-7.4%2B-777bb4)
+![WordPress 6.2+](https://img.shields.io/badge/WordPress-6.2%2B-21759b)
+[![License: GPL v2+](https://img.shields.io/badge/license-GPL--2.0--or--later-blue)](LICENSE)
 
-It only **reads** your content. It never runs shortcodes, never edits posts, and never talks to the internet.
+A read-only WordPress plugin that lists the shortcodes left behind in your posts, such as `[old_slider id="3"]` from a plugin you removed or a `[caption` with no closing bracket, so you can fix them before visitors see raw brackets.
 
-## Why
+![Findings table after scanning posts: unregistered and malformed shortcodes with links and context](assets/screenshots/findings-posts.png)
 
-When a plugin or theme is removed, its shortcodes stay in your content and appear to visitors as raw bracketed text. On a site with hundreds of posts these are very hard to spot by eye. This plugin gives you a tidy list with a link to each post so you can fix them.
+<sub>Real screenshot: WordPress 7.2 on PHP 8.3 (WordPress Playground) with demo posts.</sub>
 
 ## Features
 
-- Read-only scan of any public post type (posts, pages, custom types).
-- Classifies each token as `unregistered` (no active plugin provides it) or `malformed` (no closing bracket).
-- Skips `[[escaped]]` examples and anything inside `<pre>` / `<code>`.
-- Links each finding to its edit screen, with a short text snippet for context.
-- Export findings to CSV.
-- Settings & About page (version and scan limit).
-- Safety limits: 200 posts per scan, 1000 findings kept.
-
-## Quick start
-
-1. Copy this folder into `wp-content/plugins/` and activate **Broken Shortcode Finder**.
-2. Go to **Tools > Broken Shortcodes**.
-3. Pick a post type and click **Run read-only scan**.
-4. Review the table, click a title to open the post, fix or remove the token.
-5. Optionally click **Export CSV**.
+- **Read-only.** Never runs shortcodes, never edits posts, never makes network requests.
+- **Two kinds of problems.** `unregistered` (no active plugin provides it) and `malformed` (missing `]`).
+- **Fewer false alarms.** Skips `[[escaped]]` examples and anything inside `<pre>`, `<code>`, `<script>` or `<style>`. Registered shortcodes are not listed, and `[x]...[/x]` is reported once.
+- **Every finding is actionable.** Post title links to the editor, with a plain-text snippet around the token.
+- **Any public post type.** Posts, pages, products, custom types. Drafts, pending and private posts are included.
+- **CSV export.** Spreadsheet-safe (formula-like cells are neutralised).
+- **Bounded.** 200 posts per scan (filterable) and 1000 findings kept.
 
 ## Install
 
-Download or clone this repo, then either upload the zipped folder via **Plugins > Add New > Upload Plugin**, or place the folder in `wp-content/plugins/`. See [docs/INSTALLATION.md](docs/INSTALLATION.md).
+**As a zip:** on GitHub click **Code > Download ZIP** (development files are excluded from the archive), then in WordPress go to **Plugins > Add New > Upload Plugin**, upload the zip and activate **Broken Shortcode Finder**.
 
-## Usage walkthrough
+**From source:**
 
-1. Log in as an administrator (the `manage_options` capability is required).
-2. Open **Tools > Broken Shortcodes** and choose a post type.
-3. After the scan you will see "Scan completed with N findings." and a table with Post, Token, Class and Context.
-4. `unregistered` usually means a plugin was removed or deactivated; `malformed` usually means a typo.
-5. Findings last for one hour (so the CSV export works) and are then discarded.
+```bash
+cd wp-content/plugins
+git clone https://github.com/go2max/broken-shortcode-finder-lite.git broken-shortcode-finder
+wp plugin activate broken-shortcode-finder   # or activate it on the Plugins screen
+```
 
-More detail in [docs/USER_GUIDE.md](docs/USER_GUIDE.md).
+No build step and no runtime dependencies. More in [docs/INSTALLATION.md](docs/INSTALLATION.md).
 
-## How it works under the hood
+## Usage
 
-1. The scan form posts to `admin-post.php` with a nonce; the handler checks capability and nonce.
-2. Up to 200 posts (publish, draft, pending, private) of the chosen type are fetched by ascending ID.
-3. WordPress's list of registered shortcodes (`$shortcode_tags`) is read.
-4. `BSF_Parser::scan()` removes `<pre>`/`<code>` blocks and `[[escaped]]` text, then uses a regular expression to find `[name ...]` tokens and labels each one.
-5. Non-registered tokens are saved (max 1000) in a per-user transient for one hour and shown in a table.
+1. As an administrator, open **Tools > Broken Shortcodes**.
+2. Pick a post type and click **Run read-only scan**.
+3. Click a post title to open it, then remove or fix the token (or reinstall the plugin that provided it).
+4. Optionally click **Export CSV** to share the list. Results are kept for one hour.
 
-See [docs/HOW_IT_WORKS.md](docs/HOW_IT_WORKS.md) for the file map and hooks.
+![Scanning pages: Divi and accordion leftovers](assets/screenshots/findings-pages.png)
 
-## Privacy and safety
-
-- **Reads:** post titles, statuses, content, and the list of registered shortcodes.
-- **Writes:** one short-lived per-user transient (`bsf_results_{user_id}`), removed on uninstall.
-- **Never:** executes shortcodes, modifies posts, creates tables/options/files, makes network requests, or sends data anywhere.
-
-## Limitations
-
-- Pattern matching, not a full WordPress parse: a shortcode registered only under certain conditions (e.g. on the front end only) may be flagged as unregistered.
-- Block-editor comment attributes and unusual nesting may produce false positives or misses.
-- Only the first 200 posts (by ID) are scanned per run, and at most 1000 findings are kept.
-- The context snippet is a rough guide, taken from tag-stripped text.
+Step-by-step guide: [docs/USER_GUIDE.md](docs/USER_GUIDE.md). Manual test checklist: [docs/TESTING.md](docs/TESTING.md).
 
 ## FAQ
 
-**Will it fix things for me?** No, it only reports.
-**Is it safe on a live site?** It is read-only, but see the note on AI below and try staging first.
-**Can I scan more than 200 posts?** Use the `bsf_scan_limit` filter, mindful of memory and time. More in [docs/FAQ.md](docs/FAQ.md).
+**Will it fix things for me?** No. It only reports, so nothing can break.
 
-## Running tests
+**A shortcode that works on my site is listed as `unregistered`. Why?** Some plugins register shortcodes only on the front end or under certain conditions, so they aren't registered during an admin scan. Check those by hand.
 
-No WordPress or PHPUnit needed, only the PHP CLI:
+**Can I scan more than 200 posts?** Yes: `add_filter( 'bsf_scan_limit', fn() => 500 );`. Larger values use more memory and time.
 
+**What does it store?** One per-user transient (`bsf_results_{user_id}`) for an hour, deleted on uninstall. No options, tables or files, and nothing leaves your site.
+
+**Does it work on multisite?** It runs per site but hasn't been specifically tested on multisite.
+
+More in [docs/FAQ.md](docs/FAQ.md). How the scan works: [docs/HOW_IT_WORKS.md](docs/HOW_IT_WORKS.md).
+
+## Requirements
+
+- WordPress 6.2 or later
+- PHP 7.4 or later
+- An account with the `manage_options` capability (administrators)
+
+## Development
+
+```bash
+composer install
+vendor/bin/phpunit   # unit tests for the parser and CSV helpers
+composer lint        # php -l on every PHP file
 ```
-php tests/ParserTest.php
-```
+
+CI runs lint and PHPUnit on PHP 7.4, 8.1, 8.3 and 8.4.
 
 ## Contributing
 
-Issues and pull requests are welcome. See [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md).
+Issues and pull requests are welcome. Please keep the plugin read-only and add tests for parser changes. See [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md).
 
-Want to try it on a real site first? Follow the hands-on checklist in [docs/TESTING.md](docs/TESTING.md).
-
-## About / Built with AI
-
-This plugin was designed and written by **Maxxed AI**. The code is AI-generated and human-reviewed and directed. Please be honest with yourself about what that means: review the code before using it in production, test on a staging copy first, and keep backups. It is read-only by design, but no software is guaranteed bug-free.
+AI-generated code, human-reviewed and directed by Maxxed AI. Try it on a staging site first.
 
 ## License
 
-GPL-2.0-or-later. See [LICENSE](LICENSE).
+[GPL-2.0-or-later](LICENSE).

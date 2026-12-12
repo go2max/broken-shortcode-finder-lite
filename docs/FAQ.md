@@ -6,7 +6,7 @@
 
 **Why is a working shortcode listed as unregistered?** It may be registered only on the front end, or only when some condition is met, so it was not registered during an admin scan. Review manually.
 
-**Why was something in a code block not listed?** `<pre>` and `<code>` contents and `[[escaped]]` examples are deliberately ignored.
+**Why was something in a code block not listed?** `<pre>`, `<code>`, `<script>` and `<style>` contents and `[[escaped]]` examples are deliberately ignored.
 
 **Can I scan more than 200 posts?** Add a filter, for example `add_filter( 'bsf_scan_limit', fn() => 500 );`. Larger values use more memory and time.
 
