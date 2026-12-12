@@ -23,9 +23,10 @@ define( 'BSF_DIR', plugin_dir_path( __FILE__ ) );          // Filesystem path, t
 define( 'BSF_URL', plugin_dir_url( __FILE__ ) );           // Public URL, trailing slash (used for CSS).
 define( 'BSF_BASENAME', plugin_basename( __FILE__ ) );     // e.g. "broken-shortcode-finder/broken-shortcode-finder.php".
 
-// Load the three classes: the pure parser, the admin screen/scan engine,
-// and the small Settings & About page.
+// Load the classes: the pure parser and CSV helpers, the admin screen/scan
+// engine, and the small Settings & About page.
 require_once BSF_DIR . 'includes/class-bsf-parser.php';
+require_once BSF_DIR . 'includes/class-bsf-csv.php';
 require_once BSF_DIR . 'includes/class-broken-shortcode-finder.php';
 require_once BSF_DIR . 'includes/class-bsf-settings.php';
 

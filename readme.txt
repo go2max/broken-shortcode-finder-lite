@@ -1,6 +1,7 @@
 === Broken Shortcode Finder ===
 Tags: shortcode, audit, maintenance, content
 Requires at least: 6.2
+Tested up to: 7.2
 Requires PHP: 7.4
 Stable tag: 1.1.0
 License: GPLv2 or later
@@ -23,7 +24,7 @@ It scans a bounded set of posts, identifies unregistered or malformed shortcode-
 * Settings & About screen under Tools.
 * Safety cap of 200 posts per scan (adjustable by developers with the `bsf_scan_limit` filter).
 
-This plugin was designed and written by Maxxed AI (AI-generated code, human-reviewed and directed). Please test on a staging site before relying on it in production.
+AI-generated code, human-reviewed and directed by Maxxed AI. Try it on a staging site first.
 
 == Installation ==
 
@@ -53,7 +54,18 @@ This plugin does not transmit any data off your site. It reads post content alre
 
 Uninstalling removes the short-lived per-user scan-result transients. No options, tables or files are written, so nothing else needs cleanup.
 
+== Screenshots ==
+
+1. Findings after scanning posts: unregistered and malformed shortcodes, each linked to its editor with a context snippet.
+2. Scanning pages finds page-builder leftovers such as Divi `[et_pb_*]` and accordion shortcodes.
+
 == Changelog ==
+
+= Unreleased =
+* Fix: context snippets were often empty or wrong on HTML content, and could contain broken UTF-8.
+* Fix: enclosing shortcodes are no longer reported twice (opening and closing tag).
+* Fix: CSV export guards against spreadsheet formula injection.
+* Ignore shortcode-like text inside script and style blocks.
 
 = 1.1.0 =
 * Added a Settings & About screen.

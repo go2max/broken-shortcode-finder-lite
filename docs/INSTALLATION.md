@@ -3,7 +3,7 @@
 **Requirements:** WordPress 6.2+, PHP 7.4+, an administrator account.
 
 ## Option 1: Upload a ZIP
-1. Zip the `broken-shortcode-finder` folder (the one containing `broken-shortcode-finder.php`).
+1. On GitHub click **Code > Download ZIP** (tests and other development files are excluded via `.gitattributes`), or zip the folder that contains `broken-shortcode-finder.php` yourself.
 2. In WordPress go to **Plugins > Add New > Upload Plugin**, choose the ZIP, install, then **Activate**.
 
 ## Option 2: Copy the folder

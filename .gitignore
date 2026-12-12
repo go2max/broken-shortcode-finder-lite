@@ -5,3 +5,5 @@ vendor/
 *.log
 /build/
 /dist/
+composer.lock
+.phpunit.result.cache
